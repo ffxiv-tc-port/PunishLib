@@ -27,7 +27,9 @@ namespace PunishLib
 
             FileInfo fileInfo = new FileInfo(SavedPath);
             fileInfo.Directory.Create();
-            File.WriteAllText(SavedPath, output);
+            var antiCorruptionPath = $"{SavedPath}.new";
+            ConfigFileSafety.WriteAllTextDurably(antiCorruptionPath, output, ConfigFileSafety.Utf8NoBom);
+            File.Move(antiCorruptionPath, SavedPath, true);
         }
 
         public static PunishConfig Load()

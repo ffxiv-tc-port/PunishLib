@@ -1,6 +1,7 @@
 ﻿using ECommons.DalamudServices;
 using System;
 using System.IO;
+using System.Text;
 
 namespace PunishLib.Configuration;
 
@@ -96,6 +97,22 @@ internal static class ConfigFileSafety
             {
             }
         }
+    }
+
+    /// <summary>File.WriteAllText(path, string) 的編碼：無 BOM、遇孤立代理字元擲例外。</summary>
+    internal static readonly Encoding Utf8NoBom = new UTF8Encoding(false, true);
+
+    /// <summary>
+    /// 與 <c>File.WriteAllText(path, text, encoding)</c> 逐位元組相同（含 BOM），但關檔前 Flush(true)。
+    /// 呼叫端寫的是 <c>.new</c>、之後才 File.Move 取代原檔：沒有落盤的話，斷電後改名可能先於資料進磁碟，原檔變成全 NUL。
+    /// </summary>
+    internal static void WriteAllTextDurably(string path, string text, Encoding encoding)
+    {
+        var body = encoding.GetBytes(text ?? "");
+        using var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
+        fs.Write(encoding.GetPreamble());
+        fs.Write(body);
+        fs.Flush(true);
     }
 
     // Svc.Log can be null if a consumer initializes PunishLib before ECommons; logging must not throw either.

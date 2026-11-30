@@ -61,7 +61,7 @@ public static class EzConfig
             File.Move(antiCorruptionPath, saveTo);
             Svc.Log.Warning($"Success. Please manually check {saveTo} file contents.");
         }
-        File.WriteAllText(antiCorruptionPath, JsonConvert.SerializeObject(Configuration, new JsonSerializerSettings()
+        ConfigFileSafety.WriteAllTextDurably(antiCorruptionPath, JsonConvert.SerializeObject(Configuration, new JsonSerializerSettings()
         {
             Formatting = indented ? Formatting.Indented : Formatting.None,
             DefaultValueHandling = Configuration.GetType().IsDefined(typeof(IgnoreDefaultValueAttribute), false) ?DefaultValueHandling.Ignore:DefaultValueHandling.Include

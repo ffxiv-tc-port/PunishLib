@@ -12,6 +12,7 @@ namespace PunishLib
 {
     public class AboutPlugin
     {
+        // 台服 fork 的關於分頁不顯示贊助鈕；屬性保留只為讓既有消費端照常編譯。
         public string Sponsor { get; set; }
         public string Developer { get; set; }
 

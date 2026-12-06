@@ -109,18 +109,6 @@ namespace PunishLib.ImGuiMethods
                         });
                     }
                 }
-                if (PunishLibMain.About.Sponsor != null)
-                {
-                    ImGui.SameLine();
-                    if (ImGui.Button("Sponsor"))
-                    {
-                        Process.Start(new ProcessStartInfo()
-                        {
-                            FileName = PunishLibMain.About.Sponsor,
-                            UseShellExecute = true
-                        });
-                    }
-                }
 
                 ImGui.SameLine();
                 if (ImGuiComponents.IconButton(FontAwesomeIcon.Cog) && !openApiSettings)

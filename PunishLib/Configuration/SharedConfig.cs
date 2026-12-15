@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -16,7 +17,10 @@ namespace PunishLib.Configuration
         internal SharedConfig() 
         {
             Directory.CreateDirectory(FileDir);
-            Storage = EzConfig.LoadConfiguration<SharedConfigStorage>(FilePath, false);
+            Storage = ConfigFileSafety.LoadOrDefault(FilePath, path => JsonConvert.DeserializeObject<SharedConfigStorage>(File.ReadAllText(path, Encoding.UTF8), new JsonSerializerSettings()
+            {
+                ObjectCreationHandling = ObjectCreationHandling.Replace,
+            }));
             foreach (var x in Storage.Bools) PunishLibMain.PluginInterface.GetOrCreateData<List<bool>>($"PunishLib.{(int)x.Key}", () => new() { x.Value });
             foreach (var x in Storage.Strings) PunishLibMain.PluginInterface.GetOrCreateData<List<string>>($"PunishLib.{(int)x.Key}", () => new() { x.Value });
         }

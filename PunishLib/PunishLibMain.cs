@@ -30,10 +30,6 @@ namespace PunishLib
             About = about ?? new();
             PunishConfig = PunishConfigMethods.Load();
             SharedConfig = new();
-            if (opts.Contains(PunishOption.DefaultKoFi))
-            {
-                About.Sponsor = "https://ko-fi.com/spetsnaz";
-            }
         }
 
         public static void Init(IDalamudPluginInterface pluginInterface, string pluginName, params PunishOption[] opts) => Init(pluginInterface, pluginName, null, opts);

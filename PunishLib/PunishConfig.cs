@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using PunishLib.Configuration;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -19,24 +20,21 @@ namespace PunishLib
 
     public static class PunishConfigMethods
     {
-        public static string SavedPath { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PunishConfig", "PunishConfig.json"); } }
+        public static string SavedPath { get { return Path.Combine(SharedConfig.FileDir, "PunishConfig.json"); } }
         public static void Save(this PunishConfig config)
         {
             string output = JsonConvert.SerializeObject(config, new JsonSerializerSettings {  NullValueHandling = NullValueHandling.Ignore, Formatting = Formatting.Indented });
 
             FileInfo fileInfo = new FileInfo(SavedPath);
             fileInfo.Directory.Create();
-            File.WriteAllText(SavedPath, output);
+            var antiCorruptionPath = $"{SavedPath}.new";
+            ConfigFileSafety.WriteAllTextDurably(antiCorruptionPath, output, ConfigFileSafety.Utf8NoBom);
+            File.Move(antiCorruptionPath, SavedPath, true);
         }
 
         public static PunishConfig Load()
         {
-            if (File.Exists(SavedPath))
-            {
-                return JsonConvert.DeserializeObject<PunishConfig>(File.ReadAllText(SavedPath));
-            }
-
-            return new();
+            return ConfigFileSafety.LoadOrDefault(SavedPath, path => JsonConvert.DeserializeObject<PunishConfig>(File.ReadAllText(path)));
         }
     }
 }
